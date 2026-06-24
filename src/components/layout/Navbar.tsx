@@ -32,7 +32,7 @@ export function Navbar() {
       "fixed top-0 left-0 w-full z-[100] transition-all duration-1000",
       isScrolled 
         ? "bg-black/40 backdrop-blur-[40px] py-4 border-b border-white/5" 
-        : "bg-transparent py-10"
+        : "bg-transparent py-4 md:py-6"
     )}>
       <div className="max-w-7xl mx-auto px-8 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-4 group">
@@ -168,12 +168,12 @@ export function Navbar() {
 
 export function Footer() {
   return (
-    <footer className="bg-black relative overflow-hidden border-t border-white/10 pt-40 pb-20">
+    <footer className="bg-black relative overflow-hidden border-t border-white/10 pt-24 pb-12">
       {/* Background Decor */}
       <div className="absolute bottom-0 right-0 w-[600px] h-[600px] bg-primary-gold/5 blur-[150px] -z-10 rounded-full translate-x-1/4 translate-y-1/4"></div>
 
       <div className="max-w-7xl mx-auto px-8 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-24 mb-32">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-12 mb-16">
           <div className="col-span-1 lg:col-span-1">
             <div className="flex items-center gap-4 mb-10">
               <div className="w-10 h-10 bg-primary-gold rounded-xl rotate-45 flex items-center justify-center">
@@ -266,7 +266,7 @@ export function Footer() {
           </div>
         </div>
         
-        <div className="pt-20 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-10">
+        <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-8">
           <div className="flex items-center gap-6 text-[10px] text-white/10 uppercase tracking-[0.4em] font-bold italic">
              <p>&copy; {new Date().getFullYear()} AR Events & Celebrity Management</p>
              <div className="w-1 h-1 rounded-full bg-primary-gold/20"></div>

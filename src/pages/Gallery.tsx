@@ -22,9 +22,9 @@ export default function Gallery() {
   const filteredItems = activeFilter === 'All' ? items : items.filter(item => item.type === activeFilter);
 
   return (
-    <div className="pt-48 pb-32 px-6 md:px-0 bg-mesh">
+    <div className="page-shell bg-mesh">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-24">
+        <div className="text-center mb-12 md:mb-16">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -32,13 +32,13 @@ export default function Gallery() {
             viewport={{ once: true }}
           >
             <span className="text-primary-gold uppercase tracking-[0.6em] text-[10px] font-bold mb-8 block font-display">Event Portfolios</span>
-            <h1 className="text-6xl md:text-9xl font-serif font-bold mb-10 leading-none italic italic">Visual <br /><span className="gold-gradient font-display italic italic">Gallery</span></h1>
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold mb-6 leading-none italic italic">Visual <br /><span className="gold-gradient font-display italic italic">Gallery</span></h1>
             <p className="text-white/30 text-xl font-light italic max-w-2xl mx-auto">A curation of our most beautiful moments, where visual storytelling meets absolute perfection.</p>
           </motion.div>
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap justify-center gap-4 mb-24">
+        <div className="flex flex-wrap justify-center gap-4 mb-12 md:mb-16">
           {filters.map((filter) => (
             <button
               key={filter}
@@ -58,7 +58,7 @@ export default function Gallery() {
         {/* Masonry-style Grid */}
         <motion.div 
           layout
-          className="columns-1 md:columns-2 lg:columns-3 gap-10 mb-32 space-y-10"
+          className="columns-1 md:columns-2 lg:columns-3 gap-8 mb-16 md:mb-24 space-y-8"
         >
           <AnimatePresence>
             {filteredItems.map((item) => (
@@ -144,7 +144,7 @@ export default function Gallery() {
         </section>
 
         {/* Global CTA */}
-        <section className="py-64 text-center">
+        <section className="py-16 md:py-24 text-center">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}

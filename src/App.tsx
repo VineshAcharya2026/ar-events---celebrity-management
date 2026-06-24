@@ -24,7 +24,7 @@ export default function App() {
     <div className="flex flex-col min-h-screen bg-luxury-black text-white">
       <Navbar />
       
-      <main className="flex-grow">
+      <main className="flex-grow pb-20">
         <AnimatePresence mode="wait">
           <Routes location={location}>
             <Route path="/" element={<PageWrapper><Home /></PageWrapper>} />
@@ -48,7 +48,7 @@ export default function App() {
       <PremiumLeadPopup />
 
       {/* Sticky Quick Connect */}
-      <div className="fixed bottom-8 right-8 z-50 flex flex-col gap-6">
+      <div className="fixed bottom-20 right-4 md:bottom-8 md:right-8 z-50 flex flex-col gap-4">
         {/* Sticky Book Now CTA */}
         <motion.div
           initial={{ opacity: 0, x: 20 }}

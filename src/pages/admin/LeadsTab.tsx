@@ -191,7 +191,7 @@ export default function LeadsTab({ currentRole, userEmail }: LeadsTabProps) {
             email,
             address,
             totalRevenue: parseFloat(budget.replace(/[^0-9.]/g, '')) || 0,
-            eventIds: [`e-event-${selectedLead.id}`],
+            eventIds: [`e-${selectedLead.id}`],
             createdAt: new Date().toISOString()
           }, { merge: true });
 

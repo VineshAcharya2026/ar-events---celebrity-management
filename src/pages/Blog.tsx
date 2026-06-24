@@ -35,23 +35,24 @@ const posts = [
 
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/src/services/firebase';
-import { handleFirestoreError, OperationType } from '@/src/lib/firestoreUtils';
 import { redirectToWhatsApp } from '@/src/lib/whatsapp';
 import { useState } from 'react';
 
 export default function Blog() {
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [subscribeError, setSubscribeError] = useState('');
 
   const handleSubscribe = async () => {
     if (!email) return;
     setIsSubmitting(true);
+    setSubscribeError('');
     try {
       await addDoc(collection(db, 'subscribers'), {
         email,
         createdAt: serverTimestamp(),
       });
-      
+
       redirectToWhatsApp({
         name: 'Subscriber',
         email,
@@ -60,28 +61,29 @@ export default function Blog() {
       });
 
       setEmail('');
-      setIsSubmitting(false);
       alert('Subscription Successful');
     } catch (err) {
+      console.error(err);
+      setSubscribeError('Unable to subscribe. Please try again.');
+    } finally {
       setIsSubmitting(false);
-      handleFirestoreError(err, OperationType.CREATE, 'subscribers');
     }
   };
 
   return (
-    <div className="pt-48 pb-32 px-6 md:px-0 bg-mesh relative overflow-hidden">
+    <div className="page-shell bg-mesh relative overflow-hidden">
       {/* Background Ambience */}
       <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-primary-gold/5 blur-[150px] -z-10 rounded-full translate-x-1/4 -translate-y-1/4"></div>
 
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-32">
+        <div className="text-center mb-12 md:mb-16">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1 }}
           >
             <span className="text-primary-gold uppercase tracking-[0.8em] text-[10px] font-bold mb-10 block font-display">Our Blog & Articles</span>
-            <h1 className="text-6xl md:text-9xl font-serif font-bold mb-12 italic italic leading-none">The Luxury <br /><span className="gold-gradient font-display italic italic">Blog</span></h1>
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold mb-6 italic italic leading-none">The Luxury <br /><span className="gold-gradient font-display italic italic">Blog</span></h1>
             <p className="text-white/30 text-xl font-light italic max-w-2xl mx-auto leading-relaxed">
               Sharing exclusive stories and trends across luxury event planning and celebrity management.
             </p>
@@ -93,7 +95,7 @@ export default function Blog() {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mb-32 relative aspect-[21/9] rounded-[3rem] overflow-hidden group cursor-pointer p-4 bg-zinc-900/20 border border-white/5 backdrop-blur-3xl"
+          className="mb-16 md:mb-24 relative aspect-[21/9] rounded-[2rem] overflow-hidden group cursor-pointer p-4 bg-zinc-900/20 border border-white/5 backdrop-blur-3xl"
         >
            <div className="w-full h-full overflow-hidden rounded-[2.5rem] relative">
               <img 
@@ -165,13 +167,13 @@ export default function Blog() {
         </div>
 
         {/* Masterlist Subscription - Elite Glassmorphism */}
-        <section className="py-48 px-6 text-center relative rounded-[4rem] overflow-hidden border border-white/5 bg-zinc-900/20 backdrop-blur-3xl group">
+        <section className="py-16 md:py-24 px-6 text-center relative rounded-[2rem] overflow-hidden border border-white/5 bg-zinc-900/20 backdrop-blur-3xl group">
            <div className="absolute -top-[100%] -left-[100%] w-[300%] h-[300%] bg-primary-gold/[0.02] -z-10 rotate-12 transition-all duration-[3s] group-hover:rotate-0"></div>
            
            <div className="max-w-4xl mx-auto relative z-10">
               <Sparkles className="text-primary-gold mx-auto mb-10 animate-pulse" size={48} />
-              <h2 className="text-5xl md:text-8xl font-serif font-bold mb-10 italic italic">Subscribe To Our <br /><span className="gold-gradient font-display italic italic uppercase">Newsletter</span></h2>
-              <p className="text-white/30 text-xl font-light italic mb-16 max-w-2xl mx-auto leading-relaxed">
+              <h2 className="text-4xl md:text-6xl font-serif font-bold mb-6 italic italic">Subscribe To Our <br /><span className="gold-gradient font-display italic italic uppercase">Newsletter</span></h2>
+              <p className="text-white/30 text-lg font-light italic mb-10 max-w-2xl mx-auto leading-relaxed">
                 Receive exclusive updates on artist availabilities, event trends, and showcase highlights directly to your inbox.
               </p>
               
@@ -193,7 +195,8 @@ export default function Blog() {
                    {isSubmitting ? '...' : 'Initialize'}
                  </button>
               </div>
-              <div className="flex items-center justify-center gap-6 mt-12 opacity-20">
+              {subscribeError && <p className="text-red-400 text-sm mt-4">{subscribeError}</p>}
+              <div className="flex items-center justify-center gap-6 mt-8 opacity-20">
                  <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
                  <p className="text-[10px] text-white uppercase tracking-[0.5em] font-bold italic">Your privacy is fully guaranteed</p>
               </div>

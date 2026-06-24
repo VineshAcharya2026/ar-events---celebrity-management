@@ -4,7 +4,6 @@ import { Send, Calendar, Users, MapPin, DollarSign, UserCheck, FileText, CheckCi
 import { cn } from '@/src/lib/utils';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/src/services/firebase';
-import { handleFirestoreError, OperationType } from '@/src/lib/firestoreUtils';
 import { redirectToWhatsApp } from '@/src/lib/whatsapp';
 
 const fadeInUp = {
@@ -50,19 +49,17 @@ export default function Booking() {
         status: 'New',
         createdAt: serverTimestamp(),
       });
+      redirectToWhatsApp({
+        ...formData,
+        source: 'Detailed Booking Form'
+      });
+      setIsSubmitted(true);
     } catch (err) {
       console.error('Firestore submission failed:', err);
-      // We proceed to WhatsApp anyway as requested: "submission must never fail"
+      setError('Unable to submit booking. Please try again or contact us directly.');
+    } finally {
+      setIsSubmitting(false);
     }
-    
-    // Always Redirect to WhatsApp
-    redirectToWhatsApp({
-      ...formData,
-      source: 'Detailed Booking Form'
-    });
-
-    setIsSubmitting(false);
-    setIsSubmitted(true);
   };
 
   const handleServiceToggle = (service: string) => {
@@ -76,7 +73,7 @@ export default function Booking() {
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen pt-48 px-6 text-center bg-mesh">
+      <div className="min-h-screen pt-28 md:pt-32 px-6 lg:px-8 text-center bg-mesh">
         <motion.div 
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -95,7 +92,7 @@ export default function Booking() {
   }
 
   return (
-    <div className="pt-48 pb-32 px-6 md:px-0 bg-mesh relative">
+    <div className="page-shell bg-mesh relative">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-primary-gold/5 blur-[150px] rounded-full -z-10"></div>
       
       <div className="max-w-5xl mx-auto">

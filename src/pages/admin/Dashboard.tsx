@@ -44,26 +44,8 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // 1. Initialise core database seeder on boot if needed
-    seedInitialDatabase();
-
-    const isGoogleOAuth = localStorage.getItem('ar_google_oauthed') === 'true';
-    const isLocal = localStorage.getItem('ar_local_session') === 'true';
-    
-    if (isGoogleOAuth) {
-      setUserEmail(localStorage.getItem('ar_google_oauth_email') || 'arevents@arevents.vip');
-      setAdminName(localStorage.getItem('ar_google_oauth_name') || 'Google Admin');
-      setAdminRole('Super Admin');
-      setIsLoading(false);
-      return;
-    }
-
-    if (isLocal) {
-      setUserEmail('arevents@arevents.vip');
-      setAdminName('AREVENTS CENTRAL');
-      setAdminRole('Super Admin');
-      setIsLoading(false);
-      return;
+    if (import.meta.env.DEV) {
+      seedInitialDatabase();
     }
 
     const unsubAuth = auth.onAuthStateChanged(async (user) => {

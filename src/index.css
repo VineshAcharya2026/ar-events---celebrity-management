@@ -39,7 +39,7 @@
 
   @keyframes float {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-20px); }
+    50% { transform: translateY(-8px); }
   }
 
   @keyframes shimmer {
@@ -49,6 +49,10 @@
 }
 
 @layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
   body {
     @apply bg-luxury-black text-white font-sans antialiased selection:bg-primary-gold selection:text-black;
   }
@@ -114,4 +118,18 @@
 }
 ::-webkit-scrollbar-thumb {
   @apply bg-primary-gold/20 rounded-full hover:bg-primary-gold/40 transition-colors;
+}
+
+/* Compact layout utilities */
+.page-shell {
+  @apply pt-28 md:pt-32 pb-16 md:pb-24 px-6 lg:px-8;
+}
+
+.section-y {
+  @apply py-16 md:py-24;
+}
+
+.vertical-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
 }

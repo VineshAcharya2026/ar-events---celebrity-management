@@ -132,7 +132,7 @@ export default function EventsTab({ currentRole, userEmail }: EventsTabProps) {
       task: newChecklistText,
       done: false
     };
-    const updatedChecklist = [...selectedEvent.checklist, newItem];
+    const updatedChecklist = [...(selectedEvent.checklist ?? []), newItem];
 
     try {
       await updateDoc(doc(db, 'events', selectedEvent.id), { checklist: updatedChecklist });
@@ -152,7 +152,7 @@ export default function EventsTab({ currentRole, userEmail }: EventsTabProps) {
       time: newTimelineTime,
       activity: newTimelineText
     };
-    const updatedTimeline = [...selectedEvent.timeline, newItem];
+    const updatedTimeline = [...(selectedEvent.timeline ?? []), newItem];
 
     try {
       await updateDoc(doc(db, 'events', selectedEvent.id), { timeline: updatedTimeline });
@@ -244,7 +244,7 @@ export default function EventsTab({ currentRole, userEmail }: EventsTabProps) {
                           <CheckSquare size={16} className="text-[#D4AF37]" /> Orchestration Check List
                        </h4>
                        <div className="space-y-4 max-h-[220px] overflow-y-auto">
-                          {selectedEvent.checklist.map((item, idx) => (
+                          {(selectedEvent.checklist ?? []).map((item, idx) => (
                              <div 
                                key={item.id}
                                onClick={() => handleToggleChecklist(selectedEvent, idx)}
@@ -281,7 +281,7 @@ export default function EventsTab({ currentRole, userEmail }: EventsTabProps) {
                           <Clock size={16} className="text-[#D4AF37]" /> Hourly Run Lines
                        </h4>
                        <div className="space-y-4 max-h-[220px] overflow-y-auto">
-                          {selectedEvent.timeline.map((item) => (
+                          {(selectedEvent.timeline ?? []).map((item) => (
                              <div key={item.id} className="flex gap-4 items-start border-l-2 border-[#D4AF37]/20 pl-4 py-1">
                                 <span className="font-mono text-[10px] text-[#D4AF37] font-bold">{item.time}</span>
                                 <span className="text-xs text-white/50">{item.activity}</span>

@@ -1,4 +1,4 @@
-import { collection, getDocs, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, getDocs, doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
 
 export async function seedInitialDatabase() {
@@ -280,16 +280,13 @@ export async function seedInitialDatabase() {
 export async function bootstrapCurrentActiveAdmin(uid: string, email: string) {
   try {
     const adminDocRef = doc(db, 'admins', uid);
-    await setDoc(adminDocRef, {
-      name: email.split('@')[0].toUpperCase() + ' (PRINCIPAL)',
-      email: email,
-      role: 'Super Admin',
-      status: 'active',
-      lastLogin: new Date().toISOString(),
-      createdAt: new Date().toISOString()
-    }, { merge: true });
-    console.log('Successfully registered / verified Super Admin inside firestore!');
+    const snap = await getDoc(adminDocRef);
+    if (snap.exists()) {
+      await setDoc(adminDocRef, {
+        lastLogin: new Date().toISOString(),
+      }, { merge: true });
+    }
   } catch (err) {
-    console.error('Error registering active user: ', err);
+    console.error('Error updating admin last login: ', err);
   }
 }

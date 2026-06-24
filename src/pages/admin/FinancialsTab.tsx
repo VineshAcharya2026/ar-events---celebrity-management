@@ -56,6 +56,7 @@ export default function FinancialsTab({ currentRole, userEmail }: FinancialsTabP
         amountPaid: updatedPaid,
         amountPending: updatedPending,
         status: updatedStatus,
+        lastPaymentNotes: paymentNotes,
         updatedAt: new Date().toISOString()
       });
 

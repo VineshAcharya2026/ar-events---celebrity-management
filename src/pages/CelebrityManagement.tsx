@@ -16,19 +16,19 @@ export default function CelebrityManagement() {
   ];
 
   return (
-    <div className="pt-48 pb-32 px-6 md:px-0 bg-mesh relative overflow-hidden">
+    <div className="page-shell bg-mesh relative overflow-hidden">
       {/* Background Ambience */}
       <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-primary-gold/5 blur-[150px] -z-10 rounded-full translate-x-1/4 -translate-y-1/4"></div>
 
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-32">
+        <div className="text-center mb-12 md:mb-16">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1 }}
           >
             <span className="text-primary-gold uppercase tracking-[0.6em] text-[10px] font-bold mb-8 block font-display">Global Roster Management</span>
-            <h1 className="text-6xl md:text-9xl font-serif font-bold mb-10 leading-none italic italic">The Elite <br /><span className="gold-gradient font-display italic italic">Celebrity Roster</span></h1>
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold mb-6 leading-none italic italic">The Elite <br /><span className="gold-gradient font-display italic italic">Celebrity Roster</span></h1>
             <p className="text-white/30 text-xl font-light italic max-w-3xl mx-auto leading-relaxed">
               Strategically connecting your events with the most influential personas. From legendary state performances to digital icons.
             </p>
@@ -36,7 +36,7 @@ export default function CelebrityManagement() {
         </div>
 
         {/* Categories - Cinematic Selector */}
-        <div className="grid grid-cols-2 lg:grid-cols-6 gap-8 mb-32">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6 mb-16 md:mb-24">
           {categories.map((cat, idx) => (
             <motion.div 
               key={idx}
@@ -45,7 +45,7 @@ export default function CelebrityManagement() {
               viewport={{ once: true }}
               transition={{ delay: idx * 0.1 }}
               whileHover={{ y: -10 }}
-              className="p-10 luxury-card text-center flex flex-col items-center group cursor-pointer relative overflow-hidden backdrop-blur-3xl"
+              className="p-6 md:p-8 luxury-card text-center flex flex-col items-center group cursor-pointer relative overflow-hidden backdrop-blur-3xl"
             >
               <div className="absolute top-0 right-0 w-16 h-16 bg-white/[0.02] p-4 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all">
                 <Sparkles size={12} className="text-primary-gold" />
@@ -59,7 +59,7 @@ export default function CelebrityManagement() {
         </div>
 
         {/* Talent Roster - High-End Presentation */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-32">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 mb-16 md:mb-24">
           {CELEBRITIES.map((artist, idx) => {
             const artistRef = useRef(null);
             return (

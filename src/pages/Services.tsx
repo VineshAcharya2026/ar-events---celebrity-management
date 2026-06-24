@@ -6,9 +6,9 @@ import { Link } from 'react-router-dom';
 
 export default function Services() {
   return (
-    <div className="pt-48 pb-32 bg-mesh">
+    <div className="page-shell bg-mesh">
       {/* Header */}
-      <section className="px-6 mb-32 text-center">
+      <section className="mb-16 md:mb-24 text-center">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -16,7 +16,7 @@ export default function Services() {
           className="max-w-4xl mx-auto"
         >
           <span className="text-primary-gold uppercase tracking-[0.6em] text-[10px] font-bold mb-8 block">Our Services</span>
-          <h1 className="text-6xl md:text-8xl lg:text-9xl font-serif font-bold mb-10 leading-none tracking-tighter italic">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold mb-6 leading-none tracking-tighter italic">
             Masters of <br />
             <span className="gold-gradient italic font-display">Grandeur</span>
           </h1>
@@ -27,7 +27,7 @@ export default function Services() {
       </section>
 
       {/* Services List */}
-      <div className="space-y-64">
+      <div className="space-y-24">
         {SERVICES.map((service, idx) => {
           const sectionRef = useRef(null);
           const { scrollYProgress } = useScroll({
@@ -39,8 +39,8 @@ export default function Services() {
           const textY = useTransform(scrollYProgress, [0, 1], ["10%", "-10%"]);
 
           return (
-            <section key={service.id} ref={sectionRef} className="max-w-7xl mx-auto px-6 relative">
-              <div className={`flex flex-col ${idx % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-24 items-center`}>
+            <section key={service.id} ref={sectionRef} className="max-w-7xl mx-auto relative">
+              <div className={`flex flex-col ${idx % 2 === 0 ? 'lg:flex-row' : 'lg:flex-row-reverse'} gap-12 md:gap-16 items-center`}>
                 {/* Image Side with Parallax */}
                 <div className="w-full lg:w-1/2 relative group">
                   <div className="aspect-[4/5] overflow-hidden rounded-[2.5rem] border border-white/5 p-4 bg-zinc-900/20 backdrop-blur-3xl shadow-2xl">
@@ -56,11 +56,11 @@ export default function Services() {
                   </div>
                   
                   {/* Ornamental elements */}
-                  <div className={`absolute -bottom-16 ${idx % 2 === 0 ? '-right-16' : '-left-16'} w-64 h-64 border border-primary-gold/10 rounded-full hidden lg:flex items-center justify-center`}>
-                     <div className="w-48 h-48 border border-primary-gold/5 rounded-full animate-pulse-slow"></div>
+                  <div className={`absolute bottom-6 ${idx % 2 === 0 ? 'right-6' : 'left-6'} w-48 h-48 border border-primary-gold/10 rounded-full hidden lg:flex items-center justify-center`}>
+                     <div className="w-36 h-36 border border-primary-gold/5 rounded-full animate-pulse-slow"></div>
                   </div>
                   
-                  <div className={`absolute top-10 ${idx % 2 === 0 ? '-left-10' : '-right-10'} bg-black/40 backdrop-blur-xl border border-white/10 p-6 rounded-2xl hidden lg:block`}>
+                  <div className={`absolute top-6 ${idx % 2 === 0 ? 'left-6' : 'right-6'} bg-black/40 backdrop-blur-xl border border-white/10 p-4 rounded-2xl hidden lg:block`}>
                      <p className="text-[10px] uppercase tracking-[0.4em] text-primary-gold font-bold mb-2">Signature Series</p>
                      <p className="text-xl font-serif italic font-display">Collection 0{idx + 1}</p>
                   </div>
@@ -120,7 +120,7 @@ export default function Services() {
       </div>
 
       {/* Finishing Note */}
-      <section className="py-64 text-center px-6 border-t border-white/5 mt-32">
+      <section className="py-16 md:py-24 text-center border-t border-white/5 mt-16">
          <div className="max-w-3xl mx-auto">
             <span className="text-primary-gold uppercase tracking-[0.5em] text-[10px] font-bold mb-10 block">Global Reach</span>
             <h2 className="text-4xl md:text-6xl font-serif font-bold italic mb-8">Available For <span className="gold-gradient">Worldwide Events</span></h2>

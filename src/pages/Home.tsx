@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 import React, { useState } from 'react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/src/services/firebase';
-import { handleFirestoreError, OperationType } from '@/src/lib/firestoreUtils';
 import { redirectToWhatsApp } from '@/src/lib/whatsapp';
 
 const staggeredContainer = {
@@ -31,10 +30,12 @@ function QuickEnquiryForm() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError('');
     try {
       await addDoc(collection(db, 'leads'), {
         ...formData,
@@ -42,18 +43,18 @@ function QuickEnquiryForm() {
         source: 'Home Quick Enquiry',
         createdAt: serverTimestamp(),
       });
+      redirectToWhatsApp({
+        ...formData,
+        email: 'N/A',
+        source: 'Home Quick Enquiry'
+      });
+      setIsSubmitted(true);
     } catch (err) {
       console.error('Firestore submission failed:', err);
+      setError('Unable to submit inquiry. Please try again or contact us directly.');
+    } finally {
+      setIsSubmitting(false);
     }
-    
-    redirectToWhatsApp({
-      ...formData,
-      email: 'N/A',
-      source: 'Home Quick Enquiry'
-    });
-
-    setIsSubmitting(false);
-    setIsSubmitted(true);
   };
 
   if (isSubmitted) {
@@ -113,6 +114,7 @@ function QuickEnquiryForm() {
         {isSubmitting ? "Processing..." : "Submit Inquiry"}
         <ArrowRight size={16} />
       </button>
+      {error && <p className="text-red-400 text-sm text-center mt-4">{error}</p>}
     </form>
   );
 }
@@ -131,7 +133,7 @@ export default function Home() {
   return (
     <div className="flex flex-col bg-mesh">
       {/* Cinematic Hero Section */}
-      <section ref={heroRef} className="relative h-screen flex items-center justify-center overflow-hidden bg-black">
+      <section ref={heroRef} className="relative min-h-screen pt-24 flex items-center justify-center overflow-hidden bg-black">
         <motion.div style={{ y, opacity, scale }} className="absolute inset-0">
           <img 
             src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=2074&auto=format&fit=crop" 
@@ -156,7 +158,7 @@ export default function Home() {
             >
               The Architecture of Excellence
             </motion.span>
-            <h1 className="text-5xl md:text-8xl lg:text-9xl font-serif font-bold mb-10 leading-[0.9] tracking-tighter">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold mb-6 leading-[0.9] tracking-tighter">
               Defining The <br />
               <span className="gold-gradient italic font-display">Elite Event</span>
             </h1>
@@ -190,7 +192,7 @@ export default function Home() {
       </section>
 
       {/* Services Showcase - Premium Horizontal Reveal */}
-      <section className="py-24 md:py-48 px-6 bg-luxury-black relative overflow-hidden">
+      <section className="py-16 md:py-24 px-6 lg:px-8 bg-luxury-black relative overflow-hidden">
         <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
         
         <div className="max-w-7xl mx-auto">
@@ -199,7 +201,7 @@ export default function Home() {
             whileInView="show"
             viewport={{ once: true, margin: "-100px" }}
             variants={staggeredContainer}
-            className="flex flex-col md:flex-row justify-between items-end mb-32 gap-12"
+            className="flex flex-col md:flex-row justify-between items-end mb-12 md:mb-16 gap-8"
           >
             <motion.div variants={fadeInUp} className="max-w-3xl">
               <span className="text-primary-gold uppercase tracking-[0.4em] text-[10px] md:text-xs mb-6 block font-bold">Curated Portfolios</span>
@@ -223,7 +225,7 @@ export default function Home() {
             whileInView="show"
             viewport={{ once: true, margin: "-50px" }}
             variants={staggeredContainer}
-            className="grid grid-cols-1 md:grid-cols-3 gap-12"
+            className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12"
           >
             {[
               { 
@@ -251,7 +253,7 @@ export default function Home() {
               <motion.div 
                 key={idx}
                 variants={fadeInUp}
-                whileHover={{ y: -20 }}
+                whileHover={{ y: -8 }}
                 className="luxury-card overflow-hidden group border-white/5 bg-zinc-900/40 p-3"
               >
                 <div className="h-80 relative overflow-hidden rounded-xl">
@@ -280,14 +282,14 @@ export default function Home() {
       </section>
 
       {/* The AR Standard - Split Layout with Parallax */}
-      <section className="py-32 md:py-64 relative">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-32 items-center">
+      <section className="py-16 md:py-24 relative">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 md:gap-16 items-center">
             <motion.div 
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="relative"
+              className="relative pb-8"
             >
               <div className="aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 p-4">
                 <img 
@@ -297,7 +299,7 @@ export default function Home() {
                   referrerPolicy="no-referrer"
                 />
               </div>
-              <div className="absolute -bottom-16 -right-16 bg-zinc-900 border border-primary-gold/30 p-12 rounded-2xl hidden md:block backdrop-blur-xl">
+              <div className="absolute bottom-6 right-6 bg-zinc-900 border border-primary-gold/30 p-6 md:p-8 rounded-2xl hidden md:block backdrop-blur-xl">
                 <div className="luxury-card p-6 border-none !bg-transparent text-center">
                   <div className="gold-gradient font-serif text-6xl font-bold mb-2">15+</div>
                   <div className="text-white/40 uppercase tracking-[0.4em] text-[10px] font-bold">Years of Heritage</div>
@@ -346,8 +348,8 @@ export default function Home() {
       </section>
 
       {/* Talent Marquee - Dark & Moody */}
-      <section className="py-48 overflow-hidden bg-black/40 border-y border-white/5 backdrop-blur-3xl">
-        <div className="max-w-7xl mx-auto px-6 mb-24 flex flex-col md:flex-row justify-between items-end gap-12">
+      <section className="py-16 md:py-24 overflow-hidden bg-black/40 border-y border-white/5 backdrop-blur-3xl">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 mb-12 flex flex-col md:flex-row justify-between items-end gap-8">
           <div>
             <span className="text-primary-gold uppercase tracking-[0.4em] text-[10px] mb-4 block font-bold">Network Excellence</span>
             <h2 className="text-4xl md:text-6xl font-serif font-bold italic">The Celebrity <span className="gold-gradient">Circle</span></h2>
@@ -365,7 +367,7 @@ export default function Home() {
             { img: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&q=80&w=600&h=800', name: 'Gala Performer' },
             { img: 'https://images.unsplash.com/photo-1504609773096-104ff2c73ba4?auto=format&fit=crop&q=80&w=600&h=800', name: 'Violin Symphony' },
             { img: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&q=80&w=600&h=800', name: 'Stage Curator' },
-          ].map((item, i) => (
+          ].flatMap((item) => [item, item]).map((item, i) => (
             <div key={i} className="w-72 h-[450px] flex-shrink-0 relative group cursor-pointer overflow-hidden rounded-2xl">
               <img 
                 src={item.img} 
@@ -389,8 +391,8 @@ export default function Home() {
       </section>
 
       {/* Quick Enquiry Section - Elite Lead Capture */}
-      <section className="py-32 px-6 bg-mesh relative">
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-20 items-center">
+      <section className="py-16 md:py-24 px-6 lg:px-8 bg-mesh relative">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-12 md:gap-16 items-center">
           <div className="lg:w-1/2">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -398,7 +400,7 @@ export default function Home() {
               viewport={{ once: true }}
             >
               <span className="text-primary-gold uppercase tracking-[0.5em] text-[10px] font-bold mb-6 block italic">Direct Contact</span>
-              <h2 className="text-5xl md:text-7xl font-serif font-bold mb-10 leading-tight italic italic">Book a <br /><span className="gold-gradient font-display italic italic">Consultation</span></h2>
+              <h2 className="text-4xl md:text-6xl font-serif font-bold mb-6 leading-tight italic italic">Book a <br /><span className="gold-gradient font-display italic italic">Consultation</span></h2>
               <p className="text-white/30 text-xl font-light italic leading-relaxed mb-12">
                 Begin planning your next grand celebration. Our dedicated team responds to all inquiries within 60 minutes.
               </p>
@@ -420,7 +422,7 @@ export default function Home() {
                initial={{ opacity: 0, y: 30 }}
                whileInView={{ opacity: 1, y: 0 }}
                viewport={{ once: true }}
-               className="luxury-card p-12 md:p-16 backdrop-blur-3xl relative overflow-hidden"
+               className="luxury-card p-8 md:p-12 backdrop-blur-3xl relative overflow-hidden"
             >
               <div className="absolute top-0 right-0 w-64 h-64 bg-primary-gold/5 blur-[80px] -z-10 rounded-full"></div>
               
@@ -431,20 +433,20 @@ export default function Home() {
       </section>
 
       {/* Global Inquiry CTA */}
-      <section className="py-48 px-6">
+      <section className="py-16 md:py-24 px-6 lg:px-8">
         <motion.div 
           initial={{ opacity: 0, scale: 0.9 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
-          className="max-w-6xl mx-auto text-center glass-panel rounded-[3rem] p-16 md:p-32 relative overflow-hidden"
+          className="max-w-6xl mx-auto text-center glass-panel rounded-[3rem] p-10 md:p-16 relative overflow-hidden"
         >
           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary-gold/5 blur-[150px] rounded-full -translate-y-1/2 translate-x-1/2"></div>
           <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-primary-gold/5 blur-[150px] rounded-full translate-y-1/2 -translate-x-1/2"></div>
           
           <div className="relative z-10">
             <span className="text-primary-gold uppercase tracking-[0.6em] text-[10px] mb-10 block font-bold">Ready To Transcend?</span>
-            <h2 className="text-5xl md:text-8xl font-serif font-bold mb-12 leading-tight">Evolve Your Next <br /><span className="gold-gradient italic font-display">Grand Event</span></h2>
-            <p className="text-white/40 text-lg md:text-2xl mb-16 max-w-3xl mx-auto font-light italic leading-relaxed">Our specialists are standing by to curate your architectural event vision into a tangible reality.</p>
+            <h2 className="text-4xl md:text-6xl lg:text-7xl font-serif font-bold mb-6 leading-tight">Evolve Your Next <br /><span className="gold-gradient italic font-display">Grand Event</span></h2>
+            <p className="text-white/40 text-lg md:text-xl mb-10 max-w-3xl mx-auto font-light italic leading-relaxed">Our specialists are standing by to curate your architectural event vision into a tangible reality.</p>
             <div className="flex flex-col md:flex-row justify-center items-center gap-10">
               <Link to="/booking" className="btn-gold !px-16 !py-6 text-sm">Request Consultation</Link>
               <div className="flex flex-col items-center md:items-start">

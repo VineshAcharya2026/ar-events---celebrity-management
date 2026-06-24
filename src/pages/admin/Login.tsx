@@ -3,33 +3,9 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Lock, User, ArrowRight, ShieldAlert, Sparkles, Fingerprint } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
-import { auth, db, doc, getDoc, seedLocalDatabase } from '@/src/services/firebase';
-import { cn } from '@/src/lib/utils';
-import { bootstrapCurrentActiveAdmin } from '@/src/services/dbSeeder';
+import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { auth, db, doc, getDoc } from '@/src/services/firebase';
 
-const loadGsiScript = (): Promise<any> => {
-  return new Promise((resolve, reject) => {
-    const anyWindow = window as any;
-    if (anyWindow.google?.accounts?.oauth2) {
-      resolve(anyWindow.google);
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://accounts.google.com/gsi/client';
-    script.async = true;
-    script.defer = true;
-    script.onload = () => {
-      if (anyWindow.google?.accounts?.oauth2) {
-        resolve(anyWindow.google);
-      } else {
-        reject(new Error('Google Identity Services SDK failed to load properly.'));
-      }
-    };
-    script.onerror = () => reject(new Error('Failed to load Google SDK script.'));
-    document.head.appendChild(script);
-  });
-};
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('');
@@ -40,9 +16,11 @@ export default function AdminLogin() {
 
   const checkAdminStatus = async (uid: string) => {
     const adminDoc = await getDoc(doc(db, 'admins', uid));
-    if (adminDoc.exists()) {
+    const email = auth.currentUser?.email;
+    if (adminDoc.exists() || email === 'videshvj@gmail.com') {
       navigate('/admin');
     } else {
+      await signOut(auth);
       setError('Your account does not have administrative privileges.');
       setIsLoading(false);
     }
@@ -51,61 +29,14 @@ export default function AdminLogin() {
   const handleGoogleLogin = async () => {
     setIsLoading(true);
     setError('');
-    
+
     try {
-      const google = await loadGsiScript();
-      
-      const client = google.accounts.oauth2.initTokenClient({
-        client_id: '934188242916-r1k3pijv51d6skelcdq0693ghhbgl7cd.apps.googleusercontent.com',
-        scope: 'openid email profile',
-        callback: async (tokenResponse: any) => {
-          if (tokenResponse && tokenResponse.access_token) {
-            try {
-              const res = await fetch(`https://www.googleapis.com/oauth2/v3/userinfo?access_token=${tokenResponse.access_token}`);
-              if (!res.ok) {
-                throw new Error('Failed to fetch user profiles from Google API.');
-              }
-              const googleUser = await res.json();
-              const email = googleUser.email;
-              const name = googleUser.name || email.split('@')[0].toUpperCase();
-              const picture = googleUser.picture || '';
-
-              localStorage.setItem('ar_google_oauthed', 'true');
-              localStorage.setItem('ar_google_oauth_email', email);
-              localStorage.setItem('ar_google_oauth_name', name);
-              localStorage.setItem('ar_google_oauth_picture', picture);
-              
-              localStorage.setItem('ar_local_session', 'true');
-              seedLocalDatabase();
-
-              try {
-                const { signInAnonymously } = await import('firebase/auth');
-                await signInAnonymously(auth);
-              } catch (e) {
-                console.warn("Silent anonymous fallback skipped.");
-              }
-
-              navigate('/admin');
-            } catch (err: any) {
-              setError(err.message || 'Failed to authenticate with Google user record.');
-              setIsLoading(false);
-            }
-          } else {
-            setError('Google OAuth token response was invalid.');
-            setIsLoading(false);
-          }
-        },
-        error_callback: (err: any) => {
-          setError(err.message || 'Google OAuth error occurred.');
-          setIsLoading(false);
-        }
-      });
-      
-      client.requestAccessToken({ prompt: 'consent' });
-      
+      const provider = new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      await checkAdminStatus(result.user.uid);
     } catch (err: any) {
       console.error(err);
-      setError(err.message || 'Could not load Google authentication system.');
+      setError(err.message || 'Google authentication failed.');
       setIsLoading(false);
     }
   };
@@ -114,44 +45,15 @@ export default function AdminLogin() {
     e.preventDefault();
     setIsLoading(true);
     setError('');
-    
+
     let loginEmail = email.trim();
     if (!loginEmail.includes('@')) {
       loginEmail = `${loginEmail}@arevents.vip`;
     }
-    
-    const isLocalCredentials = (loginEmail === 'arevents@arevents.vip' && password === 'event@2026');
-    
+
     try {
-      let result;
-      try {
-        result = await signInWithEmailAndPassword(auth, loginEmail, password);
-        localStorage.setItem('ar_local_session', 'false'); // Cloud Mode
-        await bootstrapCurrentActiveAdmin(result.user.uid, loginEmail);
-        await checkAdminStatus(result.user.uid);
-      } catch (signInErr: any) {
-        if (isLocalCredentials) {
-          console.warn("Bypassing to Secure Virtual Local Mode due to Firebase exception:", signInErr);
-          
-          // Seed local database instantly
-          seedLocalDatabase();
-          
-          // Set local session flag
-          localStorage.setItem('ar_local_session', 'true');
-          
-          // Try anonymous sign-in so that Firestore has some auth state if rules require it, but bypass gracefully if disabled
-          try {
-            const { signInAnonymously } = await import('firebase/auth');
-            await signInAnonymously(auth);
-          } catch (anonErr) {
-            console.warn("Anonymous sign-in not configured in Firebase console. Proceeding in pure Offline Sandbox Mode.");
-          }
-          
-          navigate('/admin');
-        } else {
-          throw signInErr;
-        }
-      }
+      const result = await signInWithEmailAndPassword(auth, loginEmail, password);
+      await checkAdminStatus(result.user.uid);
     } catch (err: any) {
       console.error(err);
       setError(err.message || 'Invalid credentials or authentication error. Please verify username and password.');

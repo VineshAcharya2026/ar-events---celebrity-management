@@ -6,60 +6,71 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // Common security helper functions
     function isSignedIn() {
       return request.auth != null;
     }
 
     function isAdmin() {
       return isSignedIn() && (
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) || 
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
         request.auth.token.email == "videshvj@gmail.com"
       );
     }
 
-    // Admin profiles management
+    function isValidLeadCreate() {
+      return request.resource.data.keys().hasAll(['name', 'status', 'source', 'createdAt'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.status == 'New'
+        && request.resource.data.source is string;
+    }
+
+    function isValidSubscriberCreate() {
+      return request.resource.data.keys().hasAll(['email', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.email.matches('.*@.*\\..*');
+    }
+
     match /admins/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
       allow write: if isSignedIn() && (request.auth.uid == uid || isAdmin() || request.auth.token.email == "videshvj@gmail.com");
     }
 
-    // CRM Lead profiles
     match /leads/{leadId} {
-      allow read, write: if isAdmin();
+      allow create: if isValidLeadCreate();
+      allow read, update, delete: if isAdmin();
     }
 
-    // CRM Converted Clients
+    match /subscribers/{subscriberId} {
+      allow create: if isValidSubscriberCreate();
+      allow read, update, delete: if isAdmin();
+    }
+
     match /clients/{clientId} {
       allow read, write: if isAdmin();
     }
 
-    // Event Management registries
     match /events/{eventId} {
       allow read, write: if isAdmin();
     }
 
-    // CRM Activity follow-ups
     match /followups/{followUpId} {
       allow read, write: if isAdmin();
     }
 
-    // Vendor Directory database
     match /vendors/{vendorId} {
       allow read, write: if isAdmin();
     }
 
-    // Accounting invoices and payment tracking
     match /invoices/{invoiceId} {
       allow read, write: if isAdmin();
     }
 
-    // WhatsApp and Email communications histories
     match /communications/{commId} {
       allow read, write: if isAdmin();
     }
 
-    // Audit trailing logs
     match /activity_logs/{logId} {
       allow read, write: if isAdmin();
     }

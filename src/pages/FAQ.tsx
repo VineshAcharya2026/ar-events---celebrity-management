@@ -34,26 +34,26 @@ export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <div className="pt-48 pb-32 px-6 md:px-0 bg-mesh relative overflow-hidden">
+    <div className="page-shell bg-mesh relative overflow-hidden">
       {/* Background Decor */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-primary-gold/5 blur-[150px] -z-10 rounded-full"></div>
 
       <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-32">
+        <div className="text-center mb-12 md:mb-16">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1 }}
           >
             <span className="text-primary-gold uppercase tracking-[0.6em] text-[10px] font-bold mb-8 block font-display">Frequently Asked Questions</span>
-            <h1 className="text-6xl md:text-8xl font-serif font-bold mb-10 leading-none italic italic">Common <br /><span className="gold-gradient font-display italic italic">Questions</span></h1>
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold mb-6 leading-none italic italic">Common <br /><span className="gold-gradient font-display italic italic">Questions</span></h1>
             <p className="text-white/30 text-xl font-light italic max-w-2xl mx-auto leading-relaxed">
               Answers to our most common questions about planning, bookings, and luxury event coordination.
             </p>
           </motion.div>
         </div>
 
-        <div className="space-y-6 mb-32">
+        <div className="space-y-4 mb-12 md:mb-16">
           {faqs.map((faq, idx) => (
             <motion.div 
                key={idx}
@@ -99,7 +99,7 @@ export default function FAQ() {
                       exit={{ height: 0, opacity: 0 }}
                       className="overflow-hidden"
                     >
-                      <div className="px-24 pb-10 text-white/40 text-lg leading-relaxed font-light italic border-t border-white/5 pt-6">
+                      <div className="px-6 md:px-10 pb-8 text-white/40 text-base leading-relaxed font-light italic border-t border-white/5 pt-6">
                          {faq.a}
                          <div className="mt-8 flex items-center gap-4 text-primary-gold/30">
                             <Sparkles size={14} />
@@ -118,7 +118,7 @@ export default function FAQ() {
            initial={{ opacity: 0, y: 30 }}
            whileInView={{ opacity: 1, y: 0 }}
            viewport={{ once: true }}
-           className="luxury-card p-12 md:p-24 rounded-[3.5rem] text-center relative overflow-hidden backdrop-blur-3xl group"
+           className="luxury-card p-8 md:p-12 rounded-[2.5rem] text-center relative overflow-hidden backdrop-blur-3xl group"
         >
            <div className="absolute top-0 right-0 w-64 h-64 bg-primary-gold/5 blur-[100px] -z-10 rounded-full group-hover:bg-primary-gold/10 transition-colors duration-1000"></div>
            

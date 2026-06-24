@@ -37,19 +37,19 @@ export default function Testimonials() {
   const [activeTab, setActiveTab] = useState('All');
 
   return (
-    <div className="pt-48 pb-32 px-6 md:px-0 bg-mesh relative overflow-hidden">
+    <div className="page-shell bg-mesh relative overflow-hidden">
       {/* Background Ornaments */}
       <div className="absolute top-1/4 left-0 w-[600px] h-[600px] bg-primary-gold/5 blur-[150px] rounded-full -translate-x-1/2 -z-10 animate-pulse-slow"></div>
 
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-32">
+        <div className="text-center mb-12 md:mb-16">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1 }}
           >
             <span className="text-primary-gold uppercase tracking-[0.8em] text-[10px] font-bold mb-10 block font-display">Client Stories</span>
-            <h1 className="text-6xl md:text-9xl font-serif font-bold mb-12 italic italic leading-none">Voices of <br /><span className="gold-gradient font-display italic italic uppercase">Excellence</span></h1>
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold mb-6 italic italic leading-none">Voices of <br /><span className="gold-gradient font-display italic italic uppercase">Excellence</span></h1>
             <p className="text-white/30 text-xl font-light italic max-w-2xl mx-auto leading-relaxed">
               Testaments to a decade of crafting masterpieces for the world's most discerning individuals and global corporate partners.
             </p>
@@ -57,7 +57,7 @@ export default function Testimonials() {
         </div>
 
         {/* Video Testimonials - Cinematic Gallery */}
-        <section className="mb-48 relative">
+        <section className="mb-16 md:mb-24 relative">
            <div className="flex items-center gap-6 mb-16">
               <div className="w-12 h-[1px] bg-primary-gold/30"></div>
               <h2 className="text-4xl font-serif font-bold italic">Cinematic <span className="gold-gradient font-display italic">Archives</span></h2>
@@ -109,7 +109,7 @@ export default function Testimonials() {
         </section>
 
         {/* Written Testimonials - High-End Mosaic */}
-        <section className="mb-48">
+        <section className="mb-16 md:mb-24">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
             {testimonials.map((t, idx) => (
               <motion.div 

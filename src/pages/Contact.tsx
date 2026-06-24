@@ -5,7 +5,6 @@ import { cn } from '@/src/lib/utils';
 import React, { useState } from 'react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/src/services/firebase';
-import { handleFirestoreError, OperationType } from '@/src/lib/firestoreUtils';
 import { redirectToWhatsApp } from '@/src/lib/whatsapp';
 
 export default function Contact() {
@@ -17,10 +16,12 @@ export default function Contact() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError('');
     try {
       await addDoc(collection(db, 'leads'), {
         ...formData,
@@ -28,26 +29,25 @@ export default function Contact() {
         source: 'Contact Form',
         createdAt: serverTimestamp(),
       });
+      redirectToWhatsApp({
+        name: formData.name,
+        email: formData.email,
+        notes: `Subject: ${formData.subject}\n\n${formData.message}`,
+        phone: 'N/A (Contact Form)',
+        source: 'Quick Contact Form'
+      });
+      setIsSubmitted(true);
     } catch (err) {
       console.error('Firestore submission failed:', err);
+      setError('Unable to send message. Please try again or contact us directly.');
+    } finally {
+      setIsSubmitting(false);
     }
-    
-    // Always Redirect to WhatsApp
-    redirectToWhatsApp({
-      name: formData.name,
-      email: formData.email,
-      notes: `Subject: ${formData.subject}\n\n${formData.message}`,
-      phone: 'N/A (Contact Form)',
-      source: 'Quick Contact Form'
-    });
-
-    setIsSubmitting(false);
-    setIsSubmitted(true);
   };
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen pt-48 px-6 text-center bg-mesh">
+      <div className="min-h-screen pt-28 md:pt-32 px-6 lg:px-8 text-center bg-mesh">
         <motion.div 
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -65,25 +65,25 @@ export default function Contact() {
   }
 
   return (
-    <div className="pt-48 pb-32 px-6 md:px-0 bg-mesh relative overflow-hidden">
+    <div className="page-shell bg-mesh relative overflow-hidden">
       {/* Decorative Orbs */}
       <div className="absolute top-1/2 left-0 w-[600px] h-[600px] bg-primary-gold/5 blur-[150px] rounded-full -translate-x-1/2 -z-10"></div>
-      <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-primary-gold/5 blur-[120px] rounded-full translate-x-1/4 z-10"></div>
+      <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-primary-gold/5 blur-[120px] rounded-full translate-x-1/4 -z-10"></div>
       
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-32">
+        <div className="text-center mb-12 md:mb-16">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1 }}
           >
             <span className="text-primary-gold uppercase tracking-[0.6em] text-[10px] font-bold mb-8 block font-display">Get in Touch</span>
-            <h1 className="text-6xl md:text-8xl font-serif font-bold mb-10 leading-none italic italic">Event <br /><span className="gold-gradient font-display italic italic">Inquiries</span></h1>
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-serif font-bold mb-6 leading-none italic italic">Event <br /><span className="gold-gradient font-display italic italic">Inquiries</span></h1>
             <p className="text-white/30 text-xl font-light italic max-w-2xl mx-auto">Get in touch with our event planning team to start detailing your next celebration.</p>
           </motion.div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-20 mb-32">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-16 md:mb-24">
           {/* Contact Methods Sidebar */}
           <div className="lg:col-span-5 space-y-12">
             <div className="space-y-12">
@@ -211,7 +211,8 @@ export default function Contact() {
                       onChange={e => setFormData({...formData, message: e.target.value})}
                      />
                   </div>
-                  <div className="pt-10 flex justify-end">
+                  <div className="pt-10 flex flex-col items-end gap-4">
+                    {error && <p className="text-red-400 text-sm w-full text-center">{error}</p>}
                     <button disabled={isSubmitting} className="btn-gold !px-16 flex items-center gap-4 group">
                        {isSubmitting ? "Sending..." : "Send Message"} 
                        <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
@@ -224,8 +225,8 @@ export default function Contact() {
         </div>
 
         {/* Global Security & Values */}
-        <section className="py-32 border-t border-white/5 relative bg-black/20 backdrop-blur-3xl rounded-[3rem]">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-16 px-16">
+        <section className="py-16 md:py-24 border-t border-white/5 relative bg-black/20 backdrop-blur-3xl rounded-[2rem]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 px-6 md:px-12">
             {[
               { icon: Globe, title: 'Global Presence', desc: 'Operating globally for outstanding results.' },
               { icon: Clock, title: 'Uninterrupted Concierge', desc: '24/7 dedicated support for elite planning.' },

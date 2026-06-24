@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'motion/react';
 import { X, Sparkles, ArrowRight, Send } from 'lucide-react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '@/src/services/firebase';
-import { handleFirestoreError, OperationType } from '@/src/lib/firestoreUtils';
 import { redirectToWhatsApp } from '@/src/lib/whatsapp';
 
 export function PremiumLeadPopup() {
@@ -15,6 +14,7 @@ export function PremiumLeadPopup() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -31,6 +31,7 @@ export function PremiumLeadPopup() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError('');
     try {
       await addDoc(collection(db, 'leads'), {
         ...formData,
@@ -38,19 +39,19 @@ export function PremiumLeadPopup() {
         source: 'Premium Popup Lead',
         createdAt: serverTimestamp(),
       });
+      redirectToWhatsApp({
+        ...formData,
+        email: 'N/A',
+        source: 'Premium Popup Lead'
+      });
+      setIsSubmitted(true);
+      setTimeout(() => setIsOpen(false), 5000);
     } catch (err) {
       console.error('Firestore submission failed:', err);
+      setError('Unable to submit. Please try again or contact us directly.');
+    } finally {
+      setIsSubmitting(false);
     }
-    
-    redirectToWhatsApp({
-      ...formData,
-      email: 'N/A',
-      source: 'Premium Popup Lead'
-    });
-
-    setIsSubmitting(false);
-    setIsSubmitted(true);
-    setTimeout(() => setIsOpen(false), 5000);
   };
 
   return (
@@ -130,6 +131,7 @@ export function PremiumLeadPopup() {
                       {isSubmitting ? "Submitting..." : "Submit Inquiry"}
                       <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
                     </button>
+                    {error && <p className="text-red-400 text-sm">{error}</p>}
                   </form>
                 </>
               )}
