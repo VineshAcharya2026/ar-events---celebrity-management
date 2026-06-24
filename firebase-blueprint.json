@@ -1,0 +1,190 @@
+{
+  "entities": {
+    "admins": {
+      "title": "Administrator Profile",
+      "description": "Restricted administrative profile containing credential attributes and user privilege role tiering.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Legal name of internal administrator account" },
+        "email": { "type": "string", "description": "Official company electronic mail address" },
+        "role": { "type": "string", "enum": ["Super Admin", "Event Manager", "Sales Team", "Accounts Team", "Read-Only User"], "description": "Granular administrative privileges assignment" },
+        "status": { "type": "string", "enum": ["active", "inactive"], "description": "Profile active status gate" },
+        "lastLogin": { "type": "string", "description": "Strict ISO-8601 temporal credential session registration" },
+        "createdAt": { "type": "string", "description": "Strict ISO-8601 creation registration" }
+      },
+      "required": ["name", "email", "role", "status"]
+    },
+    "leads": {
+      "title": "Client Mandate Lead",
+      "description": "High-net-worth client lead recording budget, event classification, and contact attributes.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "companyName": { "type": "string" },
+        "phone": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "source": { "type": "string", "enum": ["Website", "WhatsApp", "Instagram", "Facebook", "Referral", "Google", "Walk-In", "Other"] },
+        "eventType": { "type": "string", "enum": ["Wedding", "Corporate Event", "Celebrity Event", "Private Party", "Concert", "Product Launch", "DJ Night", "Other"] },
+        "eventDate": { "type": "string" },
+        "location": { "type": "string" },
+        "guestCount": { "type": "number" },
+        "budget": { "type": "string" },
+        "priority": { "type": "string", "enum": ["Hot", "Warm", "Cold"] },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Proposal Sent", "Negotiation", "Follow-Up", "Converted", "Lost"] },
+        "assignedExecutive": { "type": "string" },
+        "notes": { "type": "string" },
+        "documents": { "type": "array" },
+        "quotations": { "type": "array" },
+        "proposals": { "type": "array" }
+      },
+      "required": ["name", "phone", "email", "eventType", "budget", "status"]
+    },
+    "clients": {
+      "title": "Affiliated Client Profile",
+      "description": "Aggregated historical client accounting, correspondence directory, and legal document vaults.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "companyName": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "address": { "type": "string" },
+        "totalRevenue": { "type": "number" },
+        "eventIds": { "type": "array" },
+        "documents": { "type": "array" },
+        "quotations": { "type": "array" },
+        "contracts": { "type": "array" }
+      }
+    },
+    "events": {
+      "title": "Elite Event Mandate",
+      "description": "Full-scale active production mandate monitoring artistic requirements, vendor logs, and stage design.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "clientName": { "type": "string" },
+        "clientId": { "type": "string" },
+        "eventType": { "type": "string" },
+        "eventDate": { "type": "string" },
+        "venue": { "type": "string" },
+        "budget": { "type": "string" },
+        "eventManager": { "type": "string" },
+        "status": { "type": "string", "enum": ["Planning", "Vendor Assigned", "Production Live", "Executing", "Completed", "Cancelled"] },
+        "checklist": { "type": "array" },
+        "timeline": { "type": "array" }
+      }
+    },
+    "followups": {
+      "title": "Executive Action Tracker",
+      "description": "Sales force task reminder tracking calls, executive client meetings, and protocol site visits.",
+      "type": "object",
+      "properties": {
+        "leadId": { "type": "string" },
+        "leadName": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "type": { "type": "string", "enum": ["Call", "Meeting", "Site Visit", "Other"] },
+        "notes": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Completed", "Overdue"] }
+      }
+    },
+    "vendors": {
+      "title": "Elite Vendor Database",
+      "description": "Secured vendor directory containing sound, lighting, security, and celebrity roster information.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["Decorator", "Sound Vendor", "Light Vendor", "Artist", "Celebrity", "Photographer", "Venue", "Security Agency"] },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "rate": { "type": "string" },
+        "pricingDetails": { "type": "string" },
+        "rating": { "type": "number" }
+      }
+    },
+    "invoices": {
+      "title": "Accounting Ledger Record",
+      "description": "Sales ledger invoice detailing tax calculations, upfront advances, and vendor payouts.",
+      "type": "object",
+      "properties": {
+        "leadId": { "type": "string" },
+        "clientId": { "type": "string" },
+        "clientName": { "type": "string" },
+        "type": { "type": "string", "enum": ["Proforma Invoice", "Tax Invoice", "Payment Receipt"] },
+        "date": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "totalAmount": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "amountPending": { "type": "number" },
+        "items": { "type": "array" },
+        "status": { "type": "string", "enum": ["Paid", "Partially Paid", "Unpaid"] }
+      }
+    },
+    "communications": {
+      "title": "Electronic Communication Transcripts",
+      "description": "Outbound electronic communication log covering template-based WhatsApp and SMTP mail operations.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["WhatsApp", "Email"] },
+        "recipient": { "type": "string" },
+        "direction": { "type": "string", "enum": ["Outbound", "Inbound"] },
+        "subject": { "type": "string" },
+        "templateName": { "type": "string" },
+        "content": { "type": "string" },
+        "status": { "type": "string", "enum": ["Sent", "Failed", "Pending"] }
+      }
+    },
+    "activity_logs": {
+      "title": "Audit Security Ledger",
+      "description": "Zero-trust user action audit log tracking credential validations and resource modifications.",
+      "type": "object",
+      "properties": {
+        "user": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "details": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": "admins",
+      "description": "Secure reference table for verifying administrative personnel credentials and role tiering."
+    },
+    "/leads/{leadId}": {
+      "schema": "leads",
+      "description": "Core lead records collection for inquiry routing, valuation metrics, and direct client follow-up."
+    },
+    "/clients/{clientId}": {
+      "schema": "clients",
+      "description": "Database storing customer account indexes, financial history, and contracts directories."
+    },
+    "/events/{eventId}": {
+      "schema": "events",
+      "description": "Database containing detailed event production, artists bookings, checklists, and logistics registries."
+    },
+    "/followups/{followUpId}": {
+      "schema": "followups",
+      "description": "Task registers securing electronic notifications, meetings schedules, and sales callbacks."
+    },
+    "/vendors/{vendorId}": {
+      "schema": "vendors",
+      "description": "Administrative records repository tracking contracted vendor details, profiles, and performance history."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": "invoices",
+      "description": "Ledger of accounting receipts, proforma configurations, and general client balancing records."
+    },
+    "/communications/{commId}": {
+      "schema": "communications",
+      "description": "Communications queue monitoring message templates, emails, and automatic WhatsApp histories."
+    },
+    "/activity_logs/{logId}": {
+      "schema": "activity_logs",
+      "description": "System-wide operation logs tracking administrative updates, deletions and system access."
+    }
+  }
+}
