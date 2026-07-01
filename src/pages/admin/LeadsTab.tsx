@@ -8,6 +8,7 @@ import { db, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimes
 import { handleFirestoreError, OperationType } from '@/src/lib/firestoreUtils';
 import { Lead, LeadStatus, LeadPriority, LeadSource, EventType } from './types';
 import { jsPDF } from 'jspdf';
+import { CONTACT } from '@/src/lib/contact';
 
 interface LeadsTabProps {
   currentRole: string;
@@ -290,7 +291,7 @@ export default function LeadsTab({ currentRole, userEmail }: LeadsTabProps) {
       });
 
       // Show alert & close
-      alert(`Message safely transmitted to SIMULATED WhatsApp line (+91 9731735298) targeted to Recipient: ${selectedLead.whatsapp || selectedLead.phone}!\n\nCheck Communications history tab.`);
+      alert(`Message safely transmitted to SIMULATED WhatsApp line (${CONTACT.phoneDisplay}) targeted to Recipient: ${selectedLead.whatsapp || selectedLead.phone}!\n\nCheck Communications history tab.`);
       setIsWhatsAppOpen(false);
       setCustomText('');
     } catch (err) {
@@ -318,7 +319,7 @@ export default function LeadsTab({ currentRole, userEmail }: LeadsTabProps) {
       doc.setTextColor(255, 255, 255);
       doc.setFontSize(10);
       doc.text("PRINCIPAL LUXURY PORTFOLIO & AUDIT LEDGER", 15, 30);
-      doc.text("Enquiries: info@arevents.vip | Mobile: +91 9731735298", 15, 36);
+      doc.text(`Enquiries: ${CONTACT.email} | Mobile: ${CONTACT.phoneDisplay}`, 15, 36);
 
       // Metas
       doc.setTextColor(50, 50, 50);
@@ -923,7 +924,7 @@ export default function LeadsTab({ currentRole, userEmail }: LeadsTabProps) {
                   <div className="space-y-1 block">
                      <span className="text-[9px] uppercase tracking-widest text-white/30 font-bold block">Selected Recipient</span>
                      <p className="text-sm font-semibold">{selectedLead.name} ({selectedLead.phone})</p>
-                     <p className="text-[9px] text-[#D4AF37] tracking-widest uppercase font-bold italic">Virtual Integration Line: +91 9731735298</p>
+                     <p className="text-[9px] text-[#D4AF37] tracking-widest uppercase font-bold italic">Virtual Integration Line: {CONTACT.phoneDisplay}</p>
                   </div>
 
                   <div className="space-y-2">

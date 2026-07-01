@@ -1,0 +1,8 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-areventscelebrit-63517aa0-6412-4247-b1c5-b7a159ed2d41",
+      "rules": "firestore.rules"
+    }
+  ]
+}

@@ -2,6 +2,8 @@ import { motion } from 'motion/react';
 import { Calendar, User, ArrowRight, Tag, Share2, Eye, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/src/lib/utils';
+import { BLOG_POSTS_IMAGE_KEYS } from '@/src/lib/images';
+import { SafeImage } from '@/src/components/ui/SafeImage';
 
 const posts = [
   {
@@ -11,7 +13,7 @@ const posts = [
     date: '12 May 2024',
     author: 'A.R. Founder',
     tag: 'Legacy',
-    img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=800'
+    imgKey: BLOG_POSTS_IMAGE_KEYS.wedding
   },
   {
     id: 2,
@@ -20,7 +22,7 @@ const posts = [
     date: '05 May 2024',
     author: 'Celebrity Desk',
     tag: 'Synergy',
-    img: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=800'
+    imgKey: BLOG_POSTS_IMAGE_KEYS.celebrity
   },
   {
     id: 3,
@@ -29,7 +31,7 @@ const posts = [
     date: '28 Apr 2024',
     author: 'Corporate Lead',
     tag: 'Corporate',
-    img: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&q=80&w=800'
+    imgKey: BLOG_POSTS_IMAGE_KEYS.corporate
   }
 ];
 
@@ -98,11 +100,10 @@ export default function Blog() {
           className="mb-16 md:mb-24 relative aspect-[21/9] rounded-[2rem] overflow-hidden group cursor-pointer p-4 bg-zinc-900/20 border border-white/5 backdrop-blur-3xl"
         >
            <div className="w-full h-full overflow-hidden rounded-[2.5rem] relative">
-              <img 
-                src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&q=80&w=1600" 
+              <SafeImage 
+                imageKey={BLOG_POSTS_IMAGE_KEYS.featured} 
                 className="w-full h-full object-cover grayscale opacity-30 group-hover:scale-105 transition-all duration-[20s] group-hover:grayscale-0 group-hover:opacity-60" 
                 alt="Featured post" 
-                referrerPolicy="no-referrer" 
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent flex flex-col justify-end p-16">
                  <div className="flex items-center gap-3 mb-8">
@@ -136,11 +137,10 @@ export default function Blog() {
               className="luxury-card overflow-hidden group flex flex-col p-4 bg-zinc-900/20 backdrop-blur-3xl border border-white/5 rounded-[2.5rem] hover:border-primary-gold/20 transition-all duration-1000"
             >
               <div className="aspect-[16/10] overflow-hidden rounded-[1.8rem] relative">
-                <img 
-                   src={post.img} 
+                <SafeImage 
+                   imageKey={post.imgKey} 
                    alt={post.title} 
                    className="w-full h-full object-cover grayscale opacity-60 group-hover:grayscale-0 transition-all duration-[1.5s] group-hover:scale-110 group-hover:opacity-100"
-                   referrerPolicy="no-referrer"
                 />
                 <div className="absolute top-6 left-6">
                    <div className="bg-black/60 backdrop-blur-3xl px-6 py-2 rounded-xl text-primary-gold text-[9px] uppercase tracking-[0.4em] font-bold border border-white/5">

@@ -2,6 +2,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Star, Quote, PlayCircle, BadgeCheck, Sparkles, ArrowRight } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { useState } from 'react';
+import { TESTIMONIAL_AVATAR_KEYS } from '@/src/lib/images';
+import { SafeImage } from '@/src/components/ui/SafeImage';
 
 const testimonials = [
   {
@@ -11,7 +13,7 @@ const testimonials = [
     type: 'Corporate Event',
     content: "The level of precision AR Events brings to the table is unmatched. Our global launch was not just an event; it was an incredible experience that redefined our brand's luxury positioning and set a new benchmark.",
     rating: 5,
-    img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100'
+    imgKey: TESTIMONIAL_AVATAR_KEYS[0]
   },
   {
     id: 2,
@@ -20,7 +22,7 @@ const testimonials = [
     type: 'Majestic Wedding',
     content: "Our destination wedding in Udaipur felt like a dream realized. The celebrity management team booked our favorite artists seamlessly. Every micro-detail was dripping with elegance and absolute professionalism.",
     rating: 5,
-    img: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100'
+    imgKey: TESTIMONIAL_AVATAR_KEYS[1]
   },
   {
     id: 3,
@@ -29,7 +31,7 @@ const testimonials = [
     type: 'Brand Event',
     content: "Managing a store launch with over 100 influencers and 10 A-list celebrities seemed impossible. AR Events handled it with zero friction. Truly the gold standard of luxury event management in India.",
     rating: 5,
-    img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=100'
+    imgKey: TESTIMONIAL_AVATAR_KEYS[2]
   },
 ];
 
@@ -73,11 +75,10 @@ export default function Testimonials() {
                     className="relative rounded-[3rem] overflow-hidden group luxury-card p-4 bg-zinc-900/20 backdrop-blur-3xl border border-white/5"
                  >
                     <div className="relative aspect-[16/10] overflow-hidden rounded-[2.2rem]">
-                       <img 
-                         src={`https://images.unsplash.com/photo-1540575861501-7c90b707a27b?q=80&w=2070&auto=format&fit=crop`} 
+                       <SafeImage 
+                         imageKey="wedding" 
                          className="w-full h-full object-cover opacity-40 grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-[2s]" 
                          alt="Video testimonial" 
-                         referrerPolicy="no-referrer" 
                        />
                        <div className="absolute inset-0 flex items-center justify-center">
                           <motion.button 
@@ -136,7 +137,7 @@ export default function Testimonials() {
                 
                 <div className="flex items-center gap-6 pt-12 border-t border-white/5 group-hover:border-primary-gold/10 transition-colors duration-1000">
                    <div className="w-16 h-16 rounded-[1.2rem] overflow-hidden border border-white/10 group-hover:border-primary-gold/40 transition-colors duration-1000 p-1 bg-zinc-900">
-                      <img src={t.img} alt={t.name} className="w-full h-full object-cover rounded-[0.8rem]" referrerPolicy="no-referrer" />
+                      <SafeImage imageKey={t.imgKey} alt={t.name} className="w-full h-full object-cover rounded-[0.8rem]" />
                    </div>
                    <div>
                       <h4 className="text-2xl font-serif font-bold italic group-hover:gold-gradient transition-all">{t.name}</h4>

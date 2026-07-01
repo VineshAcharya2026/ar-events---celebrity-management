@@ -1,40 +1,41 @@
 import React, { useState, useEffect } from 'react';
+import { IMAGES } from '@/src/lib/images';
 import { 
   Users, Briefcase, LayoutDashboard, FileText, Settings, LogOut, 
   ChevronRight, TrendingUp, Clock, CheckCircle, DollarSign, Bell, 
-  Search, Filter, Calendar, MoreVertical, Activity, AlertCircle, ShieldCheck
+  Search, Filter, Calendar, MoreVertical, Activity, AlertCircle, ShieldCheck, Image as ImageIcon
 } from 'lucide-react';
 function cn(...classes: any[]) {
   return classes.filter(Boolean).join(' ');
 }
-import { db, auth, collection, query, orderBy, limit, getDocs, doc, getDoc, onSnapshot, serverTimestamp, addDoc } from '@/src/services/firebase';
-import { signOut } from 'firebase/auth';
+import { db, collection, query, orderBy, limit, onSnapshot } from '@/src/services/firebase';
 import { useNavigate } from 'react-router-dom';
-import { handleFirestoreError, OperationType } from '@/src/lib/firestoreUtils';
-import { seedInitialDatabase, bootstrapCurrentActiveAdmin } from '@/src/services/dbSeeder';
-
-// Import newly created modular CRM Components
+import { seedInitialDatabase } from '@/src/services/dbSeeder';
+import { useAuth } from '@/src/services/AuthContext';
+import { getTabsForRole, canAccessTab, type AdminTab } from '@/src/lib/adminPermissions';
+import type { AdminRole } from './types';
 import LeadsTab from './LeadsTab';
 import ClientsTab from './ClientsTab';
 import EventsTab from './EventsTab';
 import VendorsTab from './VendorsTab';
 import FinancialsTab from './FinancialsTab';
+import MediaTab from './MediaTab';
 import ReportsTab from './ReportsTab';
 
 // Core imports
 import { Lead, EventRecord, FollowUp, ActivityLog, Invoice } from './types';
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState('Overview');
+  const { user, loading: authLoading, logout } = useAuth();
+  const [activeTab, setActiveTab] = useState<AdminTab>('Overview');
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [isSeeding, setIsSeeding] = useState(false);
+  const [seedMessage, setSeedMessage] = useState<string | null>(null);
 
-  // Authenticated Profile States
-  const [userEmail, setUserEmail] = useState('videshvj@gmail.com');
+  const [userEmail, setUserEmail] = useState('');
   const [adminName, setAdminName] = useState('AR ADMINISTRATOR');
-  const [adminRole, setAdminRole] = useState('Super Admin'); // Defaults to Super Admin for bootstrapped account
+  const [adminRole, setAdminRole] = useState<AdminRole>('Super Admin');
 
-  // Master States for Overview panel
   const [leads, setLeads] = useState<Lead[]>([]);
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [followups, setFollowups] = useState<FollowUp[]>([]);
@@ -44,47 +45,24 @@ export default function AdminDashboard() {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) return;
+
+    (async () => {
+      setUserEmail(user.email);
+      setAdminRole(user.role);
+      setAdminName(user.name);
+      const allowed = getTabsForRole(user.role);
+      setActiveTab((current) => (allowed.includes(current) ? current : allowed[0]));
+      setIsLoading(false);
+    })();
+  }, [user, authLoading]);
+
+  useEffect(() => {
     if (import.meta.env.DEV) {
       seedInitialDatabase();
     }
-
-    const unsubAuth = auth.onAuthStateChanged(async (user) => {
-      if (!user) {
-        navigate('/admin/login');
-      } else {
-        const email = user.email || 'videshvj@gmail.com';
-        setUserEmail(email);
-
-        // Bootstrap current user email into admin directory
-        await bootstrapCurrentActiveAdmin(user.uid, email);
-
-        // Fetch exact assigned administrative privileges from db
-        try {
-          const docRef = doc(db, 'admins', user.uid);
-          const docSnap = await getDoc(docRef);
-          if (docSnap.exists()) {
-            const data = docSnap.data();
-            setAdminName(data.name || email.split('@')[0].toUpperCase());
-            setAdminRole(data.role || 'Super Admin');
-          } else {
-            // Fallback for primary bootstrapped email
-            if (email === 'videshvj@gmail.com') {
-              setAdminRole('Super Admin');
-              setAdminName('VIDESH VJ (PRINCIPAL)');
-            } else {
-              setAdminRole('Read-Only User');
-              setAdminName(email.split('@')[0].toUpperCase());
-            }
-          }
-        } catch (err) {
-          console.error('Error fetching admin details:', err);
-        }
-        setIsLoading(false);
-      }
-    });
-
-    return () => unsubAuth();
-  }, [navigate]);
+  }, []);
 
   // Synchronise Overview Realtime Metrics
   useEffect(() => {
@@ -133,21 +111,12 @@ export default function AdminDashboard() {
     };
   }, [isLoading]);
 
-  const handleSignOut = async () => {
-    localStorage.removeItem('ar_local_session');
-    localStorage.removeItem('ar_google_oauthed');
-    localStorage.removeItem('ar_google_oauth_email');
-    localStorage.removeItem('ar_google_oauth_name');
-    localStorage.removeItem('ar_google_oauth_picture');
-    try {
-      await signOut(auth);
-    } catch (e) {
-      console.warn("Sign out err:", e);
-    }
+  const handleSignOut = () => {
+    logout();
     navigate('/admin/login');
   };
 
-  if (isLoading) {
+  if (authLoading || isLoading) {
     return (
       <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-4">
         <div className="w-12 h-12 border-b-2 border-[#D4AF37] rounded-full animate-spin"></div>
@@ -169,14 +138,28 @@ export default function AdminDashboard() {
   ];
 
   const sidebarItems = [
-    { name: 'Overview', icon: LayoutDashboard },
-    { name: 'Leads', icon: Users },
-    { name: 'Clients', icon: Users },
-    { name: 'Events', icon: Briefcase },
-    { name: 'Vendors', icon: Settings },
-    { name: 'Financials', icon: DollarSign },
-    { name: 'Reports', icon: FileText }
-  ];
+    { name: 'Overview' as AdminTab, icon: LayoutDashboard },
+    { name: 'Leads' as AdminTab, icon: Users },
+    { name: 'Clients' as AdminTab, icon: Users },
+    { name: 'Events' as AdminTab, icon: Briefcase },
+    { name: 'Vendors' as AdminTab, icon: Settings },
+    { name: 'Financials' as AdminTab, icon: DollarSign },
+    { name: 'Media' as AdminTab, icon: ImageIcon },
+    { name: 'Reports' as AdminTab, icon: FileText },
+  ].filter((item) => canAccessTab(adminRole, item.name));
+
+  const handleSeedDemo = async () => {
+    setIsSeeding(true);
+    setSeedMessage(null);
+    try {
+      await seedInitialDatabase();
+      setSeedMessage('Demo CRM data loaded successfully.');
+    } catch {
+      setSeedMessage('Failed to load demo data. Check Firestore permissions.');
+    } finally {
+      setIsSeeding(false);
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-[#050505] text-white overflow-hidden font-sans">
@@ -264,7 +247,7 @@ export default function AdminDashboard() {
                   {localStorage.getItem('ar_google_oauthed') === 'true' && localStorage.getItem('ar_google_oauth_picture') ? (
                      <img src={localStorage.getItem('ar_google_oauth_picture') || ''} className="w-full h-full rounded-lg object-cover" alt="avatar" referrerPolicy="no-referrer" />
                   ) : (
-                     <div className="w-full h-full rounded-lg bg-[#D4AF37]/10 flex items-center justify-center font-serif text-[#D4AF37] font-bold text-base bg-[url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200')] bg-cover"></div>
+                     <div className="w-full h-full rounded-lg bg-[#D4AF37]/10 flex items-center justify-center font-serif text-[#D4AF37] font-bold text-base bg-cover" style={{ backgroundImage: `url('${IMAGES.portrait6}')` }}></div>
                   )}
                </div>
             </div>
@@ -273,7 +256,23 @@ export default function AdminDashboard() {
          {/* SWITCH CASE TO DISPLAY RENDER EACH CRM SUB-MODULE */}
          {activeTab === 'Overview' && (
            <div className="space-y-12 animate-fadeIn">
-              
+              {adminRole === 'Super Admin' && (
+                <div className="luxury-card p-4 border-white/5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-serif font-bold text-white">Empty database?</p>
+                    <p className="text-xs text-white/40">Load sample vendors, leads, and events for testing.</p>
+                  </div>
+                  <button
+                    onClick={handleSeedDemo}
+                    disabled={isSeeding}
+                    className="btn-gold shrink-0 !py-2"
+                  >
+                    {isSeeding ? 'Loading…' : 'Seed Demo CRM Data'}
+                  </button>
+                  {seedMessage && <p className="text-xs text-primary-gold sm:col-span-2">{seedMessage}</p>}
+                </div>
+              )}
+
               {/* Dynamic KPI Stats Row */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                  {stats.map((stat, i) => (
@@ -372,8 +371,9 @@ export default function AdminDashboard() {
          {activeTab === 'Clients' && <ClientsTab currentRole={adminRole} userEmail={userEmail} />}
          {activeTab === 'Events' && <EventsTab currentRole={adminRole} userEmail={userEmail} />}
          {activeTab === 'Vendors' && <VendorsTab currentRole={adminRole} userEmail={userEmail} />}
-         {activeTab === 'Financials' && <FinancialsTab currentRole={adminRole} userEmail={userEmail} />}
-         {activeTab === 'Reports' && <ReportsTab currentRole={adminRole} />}
+        {activeTab === 'Financials' && <FinancialsTab currentRole={adminRole} userEmail={userEmail} />}
+        {activeTab === 'Media' && <MediaTab currentRole={adminRole} />}
+        {activeTab === 'Reports' && <ReportsTab currentRole={adminRole} />}
 
       </main>
     </div>

@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { SERVICES } from '@/src/constants/data';
 import { Check, ArrowRight, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { SafeImage } from '@/src/components/ui/SafeImage';
 
 export default function Services() {
   return (
@@ -45,11 +46,10 @@ export default function Services() {
                 <div className="w-full lg:w-1/2 relative group">
                   <div className="aspect-[4/5] overflow-hidden rounded-[2.5rem] border border-white/5 p-4 bg-zinc-900/20 backdrop-blur-3xl shadow-2xl">
                     <motion.div style={{ y: imageY }} className="w-full h-[120%] -translate-y-[10%]">
-                      <img 
-                        src={service.image} 
+                      <SafeImage 
+                        imageKey={service.imageKey} 
                         alt={service.title} 
                         className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-1000 group-hover:scale-105"
-                        referrerPolicy="no-referrer"
                       />
                     </motion.div>
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"></div>

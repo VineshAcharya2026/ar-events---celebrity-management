@@ -2,6 +2,7 @@ import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
+import { handleLoginRequest, handleMeRequest } from "./shared/auth-handlers";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -10,12 +11,20 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
-  // JSON parsing for API routes
   app.use(express.json());
 
-  // API routes
   app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    const result = await handleLoginRequest(req.body);
+    res.status(result.status).json(result.body);
+  });
+
+  app.get("/api/auth/me", async (req, res) => {
+    const result = await handleMeRequest(req.headers.authorization || null);
+    res.status(result.status).json(result.body);
   });
 
   if (process.env.NODE_ENV !== "production") {

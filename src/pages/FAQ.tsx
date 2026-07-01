@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 import { Plus, Minus, HelpCircle, Sparkles, MessageCircleCode, ArrowRight } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { contactWhatsAppHref } from '@/src/lib/contact';
 
 const faqs = [
   {
@@ -127,7 +128,7 @@ export default function FAQ() {
               <h4 className="text-3xl md:text-5xl font-serif font-bold mb-8 italic italic">Still Have <span className="gold-gradient italic italic font-display">Inquiries?</span></h4>
               <p className="text-white/30 text-xl font-light italic mb-12 max-w-xl mx-auto">Our dedicated team is available 24/7 to assist with your specific events and queries.</p>
               <button 
-                onClick={() => window.open('https://wa.me/919731735298', '_blank')}
+                onClick={() => window.open(contactWhatsAppHref, '_blank')}
                 className="btn-gold !px-16 flex items-center gap-4 mx-auto group/btn"
               >
                  Speak With Specialist <ArrowRight size={18} className="group-hover/btn:translate-x-2 transition-transform" />

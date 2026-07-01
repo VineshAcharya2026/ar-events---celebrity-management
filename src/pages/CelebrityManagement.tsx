@@ -4,6 +4,7 @@ import { CELEBRITIES } from '@/src/constants/data';
 import { UserCheck, Star, Music, Award, Mic2, Tv, Sparkles, Verified, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/src/lib/utils';
+import { SafeImage } from '@/src/components/ui/SafeImage';
 
 export default function CelebrityManagement() {
   const categories = [
@@ -73,11 +74,10 @@ export default function CelebrityManagement() {
                 className="relative aspect-[3/4.5] overflow-hidden rounded-[2.5rem] group border border-white/5 p-4 bg-zinc-900/20 backdrop-blur-3xl"
               >
                 <div className="w-full h-full overflow-hidden rounded-[1.8rem] relative">
-                  <img 
-                    src={artist.img} 
+                  <SafeImage 
+                    imageKey={artist.imgKey} 
                     alt={artist.name} 
                     className="w-full h-full object-cover grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-[2s] group-hover:scale-110"
-                    referrerPolicy="no-referrer"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-60 transition-all duration-700"></div>
                   

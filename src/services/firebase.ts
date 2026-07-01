@@ -23,7 +23,10 @@ export const auth = getAuth(app);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 
 export function isLocalMode() {
-  return localStorage.getItem('ar_local_session') === 'true';
+  return (
+    localStorage.getItem('ar_local_session') === 'true' ||
+    !!localStorage.getItem('ar_jwt_token')
+  );
 }
 
 // ----------------------------------------------------

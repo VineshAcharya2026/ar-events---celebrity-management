@@ -1,4 +1,6 @@
-export const WHATSAPP_NUMBER = '919731735298';
+import { CONTACT } from './contact';
+
+export const WHATSAPP_NUMBER = CONTACT.whatsapp;
 
 export interface WhatsAppLeadData {
   name: string;

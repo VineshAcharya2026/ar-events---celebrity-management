@@ -1,5 +1,6 @@
 import { collection, getDocs, doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from './firebase';
+import { isSuperAdminEmail, getSeedAdminByEmail } from '@/src/lib/adminAuth';
 
 export async function seedInitialDatabase() {
   try {
@@ -277,7 +278,7 @@ export async function seedInitialDatabase() {
     console.error('Error seeding CRM database: ', err);
   }
 }
-export async function bootstrapCurrentActiveAdmin(uid: string, email: string) {
+export async function bootstrapCurrentActiveAdmin(uid: string, email: string, displayName?: string) {
   try {
     const adminDocRef = doc(db, 'admins', uid);
     const snap = await getDoc(adminDocRef);
@@ -285,8 +286,20 @@ export async function bootstrapCurrentActiveAdmin(uid: string, email: string) {
       await setDoc(adminDocRef, {
         lastLogin: new Date().toISOString(),
       }, { merge: true });
+    } else {
+      const seed = getSeedAdminByEmail(email);
+      if (isSuperAdminEmail(email) || seed) {
+        await setDoc(adminDocRef, {
+          name: displayName || seed?.name || 'VIDESH VJ (PRINCIPAL)',
+          email,
+          role: seed?.role || 'Super Admin',
+          status: 'active',
+          createdAt: new Date().toISOString(),
+          lastLogin: new Date().toISOString(),
+        });
+      }
     }
   } catch (err) {
-    console.error('Error updating admin last login: ', err);
+    console.error('Error updating admin profile: ', err);
   }
 }

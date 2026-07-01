@@ -1,6 +1,7 @@
 import { motion, useScroll, useTransform } from 'motion/react';
 import { useRef } from 'react';
 import { Target, Eye, Award, Users, ShieldCheck, Gem, Sparkles, ArrowRight } from 'lucide-react';
+import { SafeImage } from '@/src/components/ui/SafeImage';
 
 export default function About() {
   const containerRef = useRef(null);
@@ -61,11 +62,10 @@ export default function About() {
             className="relative pb-8"
           >
              <div className="aspect-[4/5] bg-zinc-900 overflow-hidden rounded-[3rem] p-4 border border-white/10 backdrop-blur-3xl">
-                <img 
-                   src="https://images.unsplash.com/photo-1540575861501-7c90b707a27b?auto=format&fit=crop&q=80" 
+                <SafeImage 
+                   imageKey="eventPlanning" 
                    className="w-full h-full object-cover grayscale opacity-40 rounded-[2rem] hover:grayscale-0 hover:opacity-80 transition-all duration-1000" 
                    alt="Legacy" 
-                   referrerPolicy="no-referrer" 
                 />
              </div>
              <div className="absolute bottom-6 right-6 md:block hidden">

@@ -1,33 +1,47 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth } from './firebase';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { clearSession, fetchSession } from '@/src/lib/jwtAuth';
+import type { AdminSessionUser } from '@/src/types/auth';
 
 interface AuthContextType {
-  user: User | null;
+  user: AdminSessionUser | null;
   loading: boolean;
   isAdmin: boolean;
+  logout: () => void;
+  refreshSession: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType>({ user: null, loading: true, isAdmin: false });
+const AuthContext = createContext<AuthContextType>({
+  user: null,
+  loading: true,
+  isAdmin: false,
+  logout: () => {},
+  refreshSession: async () => {},
+});
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AdminSessionUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      // Simplified admin check for now - in production use custom claims or firestore lookup
-      setIsAdmin(user?.email === 'videshvj@gmail.com');
-      setLoading(false);
-    });
+  const refreshSession = useCallback(async () => {
+    const session = await fetchSession();
+    setUser(session);
+    setIsAdmin(!!session);
+    setLoading(false);
+  }, []);
 
-    return unsubscribe;
+  useEffect(() => {
+    refreshSession();
+  }, [refreshSession]);
+
+  const logout = useCallback(() => {
+    clearSession();
+    setUser(null);
+    setIsAdmin(false);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, loading, isAdmin }}>
+    <AuthContext.Provider value={{ user, loading, isAdmin, logout, refreshSession }}>
       {children}
     </AuthContext.Provider>
   );

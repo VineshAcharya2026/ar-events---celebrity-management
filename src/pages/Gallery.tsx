@@ -2,22 +2,16 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Camera, Play, Eye, Share2, Instagram } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '@/src/lib/utils';
+import { contactWhatsAppHref } from '@/src/lib/contact';
+import { GALLERY_ITEMS } from '@/src/lib/images';
+import { SafeImage } from '@/src/components/ui/SafeImage';
 
 export default function Gallery() {
   const [activeFilter, setActiveFilter] = useState('All');
   
   const filters = ['All', 'Weddings', 'Corporate', 'Celebrity', 'Concerts'];
   
-  const items = [
-    { id: 1, type: 'Weddings', img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&q=80&w=800&h=1200', title: 'Royal Udaipur Wedding', size: 'tall' },
-    { id: 2, type: 'Corporate', img: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&q=80&w=800&h=600', title: 'Global Tech Launch', size: 'small' },
-    { id: 3, type: 'Celebrity', img: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&q=80&w=800&h=600', title: 'Bollywood Gala Night', size: 'small' },
-    { id: 4, type: 'Concerts', img: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&q=80&w=1200&h=600', title: 'Live Arena Mumbai', size: 'wide' },
-    { id: 5, type: 'Weddings', img: 'https://images.unsplash.com/photo-1519225495810-7517c319b53e?auto=format&fit=crop&q=80&w=800&h=600', title: 'Dubai Destination Elite', size: 'small' },
-    { id: 6, type: 'Corporate', img: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&q=80&w=800&h=600', title: 'Luxury Brand Reveal', size: 'small' },
-    { id: 7, type: 'Celebrity', img: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&q=80&w=800&h=1200', title: 'Cannes After Party', size: 'tall' },
-    { id: 8, type: 'Concerts', img: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&q=80&w=800&h=600', title: 'Techno Night Delhi', size: 'small' },
-  ];
+  const items = GALLERY_ITEMS;
 
   const filteredItems = activeFilter === 'All' ? items : items.filter(item => item.type === activeFilter);
 
@@ -72,11 +66,10 @@ export default function Gallery() {
                 className="break-inside-avoid group relative overflow-hidden rounded-[2rem] cursor-none border border-white/5 p-3 bg-zinc-900/20 backdrop-blur-3xl shadow-2xl"
               >
                 <div className="relative overflow-hidden rounded-[1.5rem]">
-                   <img 
-                    src={item.img} 
+                   <SafeImage 
+                    imageKey={item.imgKey} 
                     alt={item.title} 
                     className="w-full h-auto object-cover transition-all duration-[2s] group-hover:scale-110 grayscale group-hover:grayscale-0"
-                    referrerPolicy="no-referrer"
                   />
                   
                   {/* Hover Overlay */}
@@ -117,11 +110,10 @@ export default function Gallery() {
 
           <div className="aspect-[21/9] w-full luxury-card overflow-hidden relative group p-6 backdrop-blur-3xl">
              <div className="w-full h-full overflow-hidden rounded-[2.5rem] relative">
-                <img 
-                  src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&q=80" 
+                <SafeImage 
+                  imageKey="concertStage" 
                   className="w-full h-full object-cover opacity-50 group-hover:scale-105 transition-all duration-[30s]" 
                   alt="Video Reel" 
-                  referrerPolicy="no-referrer" 
                 />
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <motion.button 
@@ -154,7 +146,7 @@ export default function Gallery() {
                <h2 className="text-4xl md:text-6xl font-serif font-bold mb-10 leading-tight">Begin Your <br /><span className="gold-gradient italic italic font-display">Visual Story</span></h2>
                <p className="text-white/30 text-xl font-light italic mb-12">Capture the essence of your next milestone with the AR lens of luxury.</p>
                <button 
-                  onClick={() => window.open('https://wa.me/919731735298?text=Hello%2C%20I%20want%20to%20commission%20photography%20for%20my%20event.', '_blank')}
+                  onClick={() => window.open(`${contactWhatsAppHref}?text=${encodeURIComponent('Hello, I want to commission photography for my event.')}`, '_blank')}
                   className="btn-gold !px-16"
                >
                  Book Photographer
